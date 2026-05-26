@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(unzip -l \"C:/Users/a1373/.nuget/packages/llamasharp.backend.vulkan/0.27.0/llamasharp.backend.vulkan.0.27.0.nupkg\")",
+      "Bash(unzip *)",
+      "Bash(cmake --version)",
+      "Bash(dotnet --version)",
+      "Bash(dotnet workload install *)",
+      "Bash(rm -f \"C:/Program Files/dotnet/sdk/10.0.300/ResolvedWorkloads.txt\")",
+      "Read(//c/Program Files/dotnet/sdk/10.0.300/**)",
+      "Read(//c/Program Files/dotnet/metadata/**)",
+      "Read(//c/Users/a1373/AppData/Local/Microsoft/dotnet/**)"
+    ]
+  },
+  "ignorePatterns": [
+    "bin/",
+    "obj/",
+    "Resources/"
+  ]
+}

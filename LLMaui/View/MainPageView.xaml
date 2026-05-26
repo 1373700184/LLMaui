@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LLMaui.ViewModel"
+             xmlns:models="clr-namespace:LLMaui.Models"
+             x:Class="LLMaui.View.MainPageView"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.BindingContext>
+        <vm:MainPageViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          Padding="12"
+          BackgroundColor="#F8F9FA">
+
+        <!-- 顶部模型选择器 -->
+        <Border Grid.Row="0"
+                StrokeShape="RoundRectangle 6"
+                Stroke="#D0D0D0"
+                StrokeThickness="1"
+                BackgroundColor="White"
+                Padding="10,0"
+                HeightRequest="38"
+                HorizontalOptions="Fill"
+                Margin="0,0,0,6">
+            <Picker ItemsSource="{Binding AiModels}"
+                    ItemDisplayBinding="{Binding .}"
+                    SelectedItem="{Binding SelectedAiModel}"
+                    TextColor="#333333"
+                    FontSize="13"
+                    VerticalOptions="Center"
+                    IsEnabled="{Binding IsSwitching, Converter={StaticResource BoolInvertConverter}}" />
+        </Border>
+
+        <!-- 消息列表 -->
+        <CollectionView Grid.Row="1"
+                        x:Name="ChatList"
+                        ItemsSource="{Binding Messages}"
+                        VerticalScrollBarVisibility="Never"
+                        BackgroundColor="Transparent"
+                        Margin="0,0,0,8">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:AndChatMessage">
+                    <Grid ColumnDefinitions="*,Auto"
+                          RowDefinitions="Auto,Auto"
+                          Padding="0,2">
+
+                        <!-- 用户气泡（右对齐） -->
+                        <Frame Grid.ColumnSpan="2"
+                               IsVisible="{Binding IsUser}"
+                               HorizontalOptions="End"
+                               BackgroundColor="#007AFF"
+                               CornerRadius="16"
+                               Padding="12,10"
+                               HasShadow="False"
+                               MaximumWidthRequest="{Binding Width, Source={x:Reference ChatList}, Converter={StaticResource ChatBubbleWidthConverter}}">
+                            <Label Text="{Binding Content}"
+                                   TextColor="White"
+                                   LineBreakMode="WordWrap"
+                                   FontSize="15" />
+                        </Frame>
+
+                        <!-- AI 气泡（左对齐） -->
+                        <Frame Grid.ColumnSpan="2"
+                               IsVisible="{Binding IsAssistant}"
+                               HorizontalOptions="Start"
+                               BackgroundColor="#E9ECEF"
+                               CornerRadius="16"
+                               Padding="12,10"
+                               HasShadow="False"
+                               MaximumWidthRequest="{Binding Width, Source={x:Reference ChatList}, Converter={StaticResource ChatBubbleWidthConverter}}">
+                            <Label Text="{Binding Content}"
+                                   TextColor="#212529"
+                                   LineBreakMode="WordWrap"
+                                   FontSize="15" />
+                        </Frame>
+
+                        <!-- 时间戳 -->
+                        <Label Grid.ColumnSpan="2"
+                               Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                               FontSize="11"
+                               TextColor="#868E96"
+                               Margin="4,4,4,0"
+                               HorizontalOptions="{Binding IsUser, Converter={StaticResource BoolToAlignmentConverter}}" />
+
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- 底部输入区 -->
+        <Border Grid.Row="2"
+                Padding="8,6"
+                BackgroundColor="White"
+                StrokeShape="RoundRectangle 12"
+                Stroke="#E0E0E0"
+                StrokeThickness="1"
+                Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="8">
+                <Editor x:Name="InputEditor"
+                        Text="{Binding UserInput}"
+                        Placeholder="输入消息..."
+                        AutoSize="TextChanges"
+                        HeightRequest="80"
+                        MaximumHeightRequest="160"
+                        VerticalOptions="Center"
+                        BackgroundColor="#F0F4F8"
+                        IsEnabled="{Binding IsSwitching, Converter={StaticResource BoolInvertConverter}}" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                    <Button Text="➤"
+                            Command="{Binding SendCommand}"
+                            WidthRequest="44"
+                            HeightRequest="44"
+                            CornerRadius="22"
+                            Padding="0"
+                            FontSize="18"
+                            IsVisible="{Binding IsGenerating, Converter={StaticResource BoolInvertConverter}}" />
+                    <Button Text="■"
+                            Command="{Binding StopCommand}"
+                            WidthRequest="44"
+                            HeightRequest="44"
+                            CornerRadius="22"
+                            Padding="0"
+                            FontSize="16"
+                            BackgroundColor="#FF3B30"
+                            IsVisible="{Binding IsGenerating}" />
+                </HorizontalStackLayout>
+            </Grid>
+        </Border>
+
+
+    </Grid>
+
+</ContentPage>
